@@ -1,0 +1,41 @@
+# .\probe-rs.exe run --chip esp32c6 .\target\riscv32imac-unknown-none-elf\debug\esp32c6-deepsleep
+[package]
+edition      = "2024"
+name         = "esp32c6-deepsleep"
+rust-version = "1.88"
+version      = "0.1.0"
+
+[[bin]]
+name = "esp32c6-deepsleep"
+path = "./src/bin/main.rs"
+
+[dependencies]
+esp-hal = { version = "~1.0", features = ["defmt", "esp32c6", "unstable"] }
+esp-rtos = { version = "0.2.0", features = ["defmt", "embassy", "esp32c6"] }
+
+defmt = "1.0.1"
+
+esp-bootloader-esp-idf = { version = "0.4.0", features = ["defmt", "esp32c6"] }
+
+embassy-executor = { version = "0.9.1", features = ["defmt"] }
+embassy-time     = { version = "0.5.0", features = ["defmt"] }
+rtt-target       = { version = "0.6.2", features = ["defmt"] }
+panic-halt = "0.2"
+
+#critical-section = "1.2.0"
+#static_cell      = "2.1.1"
+
+
+[profile.dev]
+# Rust debug is too slow.
+# For debug builds always builds with some optimization
+opt-level = "s"
+
+[profile.release]
+codegen-units    = 1     # LLVM can perform better optimizations using a single thread
+debug            = 2
+debug-assertions = false
+incremental      = false
+lto              = 'fat'
+opt-level        = 's'
+overflow-checks  = false
